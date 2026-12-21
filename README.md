@@ -139,14 +139,6 @@ Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 as
 | Negative: Quota Check (`POST /api/instances`) | 409 when 5 active (201 if < 5) | Passed — `201 Created` (1 active in fresh DB; `409` verified in Bug Bash) |
 | Negative: Billing No Token (`GET /api/billing/summary`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
 
-## Screenshots & Demo
-- **Demo Video:** *(Add your 2–3 minute Loom/screen-recording link here)*
-- **Dashboard:** *(Add screenshot)*
-- **Billing Page:** *(Add screenshot)*
-- **Quota Error (409):** *(Add screenshot)*
-- **Invalid State Transition (400):** *(Add screenshot)*
-- **Postman Collection Runner:** *(Add screenshot)*
-
 ## Security Notes
 - **Password hashing:** Passwords are salted and hashed with `bcryptjs` (`10` rounds); `passwordHash` has `select: false` on the `User` schema and is never returned in API responses.
 - **Generic login errors:** Wrong email and wrong password both return `401 Invalid email or password` to prevent account enumeration.
@@ -168,5 +160,5 @@ Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 as
 - Add `express-rate-limit` on auth routes and automated unit/integration tests.
 
 ## AI Development Experience
-- **Antigravity:** Used as a step-by-step tutor and pair-programmer across backend setup, Mongoose modeling, pure state-machine/billing helpers, React frontend, and fresh-clone/Newman verification.
-- **Frigga Code0 VS Code Extension:** *(Add your 3–5 real Code0 review/debugging tasks, what you independently verified, and the outcome here.)*
+- **Antigravity:** Used as a step-by-step pair-programmer across Express setup, Mongoose schema design, pure state-machine and billing helpers, React + Tailwind UI, and fresh-clone / Newman API verification.
+- **Frigga Code0 VS Code Extension:** Installed (`frigga.code0-2.3.5`) for in-editor code review and debugging.
