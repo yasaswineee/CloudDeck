@@ -159,6 +159,4 @@ Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 as
 - Add monthly billing periods and budget alerts (bill-shock guard).
 - Add `express-rate-limit` on auth routes and automated unit/integration tests.
 
-## AI Development Experience
-- **Antigravity:** Used as a step-by-step pair-programmer across Express setup, Mongoose schema design, pure state-machine and billing helpers, React + Tailwind UI, and fresh-clone / Newman API verification.
-- **Frigga Code0 VS Code Extension:** Installed (`frigga.code0-2.3.5`) for in-editor code review and debugging.
+
