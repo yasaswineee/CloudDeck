@@ -10,13 +10,25 @@ A toy cloud provider dashboard (Frigga Cloud Software Developer Intern assessmen
 - `nodemon` (dev)
 
 ## Setup (from a fresh clone)
+
+### 1. Backend (`server/`)
 ```bash
 cd server
 npm install
 cp .env.example .env
-# Edit .env with your MongoDB Atlas URI and JWT_SECRET
+# Edit server/.env with your MongoDB Atlas MONGO_URI and JWT_SECRET
 npm run dev
 ```
+
+### 2. Frontend (`client/`)
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
 
 ## API Endpoints (Planned / Implemented)
 - `GET /api/health` - Server health check (Milestone 1)
