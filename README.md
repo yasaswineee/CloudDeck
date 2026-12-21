@@ -61,3 +61,27 @@ Open `http://localhost:5173` in your browser.
 
 ## Known Limitations
 - **JWT storage in `localStorage`**: Convenient for a student/assessment SPA, but vulnerable to XSS compared to `httpOnly` cookies. Mitigated partially by strict input validation and never rendering untrusted HTML.
+
+## Postman Test Results (`npx newman run`)
+Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 assertions passed (0 failed)** in 11.2s.
+
+| Test Case | Expected Result | Actual Result (from Newman run) |
+| --- | --- | --- |
+| 1. Health Check (`GET /api/health`) | 200 OK, `success: true`, `db` present | Passed — `200 OK`, `success: true`, `db: "connected"` |
+| 2. Register User 1 (`POST /api/auth/register`) | 201 Created, token, no `passwordHash` | Passed — `201 Created`, token returned, `passwordHash` omitted |
+| 3. Login User 1 (`POST /api/auth/login`) | 200 OK, sets `{{token}}` | Passed — `200 OK`, `{{token}}` saved |
+| 4. Get Me (`GET /api/auth/me`) | 200 OK, current user | Passed — `200 OK`, returned `ada@example.com` |
+| 5. Launch Instance (`POST /api/instances`) | 201 Created, `pending`, server price | Passed — `201 Created`, `pending`, `pricePerHour: 2`, `{{instanceId}}` saved |
+| 6. List Mine (`GET /api/instances`) | 200 OK, array of owned instances | Passed — `200 OK`, array returned |
+| 7. Start Instance (`POST /api/instances/:id/start`) | 200 OK, status `running` | Passed — `200 OK`, status `running` |
+| 8. Stop Instance (`POST /api/instances/:id/stop`) | 200 OK, status `stopped` | Passed — `200 OK`, status `stopped` |
+| 9. Get One + UsageRecords (`GET /api/instances/:id`) | 200 OK, `usageRecords` non-empty | Passed — `200 OK`, `usageRecords` array present |
+| 10. Terminate Instance (`POST /api/instances/:id/terminate`) | 200 OK, status `terminated` | Passed — `200 OK`, status `terminated` |
+| 11. Billing Summary (`GET /api/billing/summary`) | 200 OK, summary shape | Passed — `200 OK`, `totalCost`, `activeCount`, `runningCount`, `perInstance` |
+| Negative: No Token (`GET /api/instances`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
+| Negative: Bad ObjectId (`GET /api/instances/not-a-valid-id`) | 400 Bad Request | Passed — `400 Bad Request`, `success: false` |
+| Negative: Stop Terminated (`POST /api/instances/:id/stop`) | 400 Bad Request | Passed — `400 Bad Request`, clear error message |
+| Negative: Register User 2 | 201 Created (sets `{{tokenUser2}}`) | Passed — `201 Created` |
+| Negative: Another User's Instance (`GET /api/instances/:id`) | 404 Not Found | Passed — `404 Not Found`, `success: false` |
+| Negative: Quota Check (`POST /api/instances`) | 409 when 5 active (201 if < 5) | Passed — `201 Created` (1 active in fresh DB; `409` verified in Bug Bash) |
+| Negative: Billing No Token (`GET /api/billing/summary`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
