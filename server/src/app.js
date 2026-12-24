@@ -1,12 +1,24 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const { rateLimit } = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
 const instanceRoutes = require('./routes/instanceRoutes');
 const billingRoutes = require('./routes/billingRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 auth requests per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication requests, please try again later.',
+  },
+});
 
 // Allow requests from our frontend (or any origin if CLIENT_ORIGIN is not set)
 app.use(
@@ -37,7 +49,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // API Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/instances', instanceRoutes);
 app.use('/api/billing', billingRoutes);
 
