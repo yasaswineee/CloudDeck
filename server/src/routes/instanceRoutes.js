@@ -1,7 +1,7 @@
 const express = require('express');
 const { body, param } = require('express-validator');
 const protect = require('../middleware/auth');
-const validateRequest = require('../middleware/validate');
+const { validateRequest, validateBudget } = require('../middleware/validate');
 const { INSTANCE_SIZES } = require('../config/pricing');
 const {
   launchInstance,

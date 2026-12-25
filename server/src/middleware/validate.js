@@ -18,4 +18,43 @@ function validateRequest(req, res, next) {
   return next();
 }
 
-module.exports = validateRequest;
+/**
+ * Budget validation: must be a number >= 0, or null. Reject strings and objects
+ * (NoSQL injection safety). Applied as express-validator middleware.
+ */
+function validateBudget(req, res, next) {
+  const { budget } = req.body;
+
+  // Allow null (no budget)
+  if (budget === null || budget === undefined) {
+    return next();
+  }
+
+  // Reject non-number types (strings, objects, arrays)
+  if (typeof budget !== 'number') {
+    return res.status(400).json({
+      success: false,
+      message: 'Budget must be a number or null',
+    });
+  }
+
+  // Reject NaN and Infinity
+  if (!Number.isFinite(budget)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Budget must be a finite number',
+    });
+  }
+
+  // Reject negative numbers
+  if (budget < 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Budget must be >= 0',
+    });
+  }
+
+  return next();
+}
+
+module.exports = { validateRequest, validateBudget };

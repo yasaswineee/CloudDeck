@@ -52,6 +52,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/instances', instanceRoutes);
 app.use('/api/billing', billingRoutes);
+app.use('/api/budget', require('./routes/budgetRoutes'));
 
 // 404 handler for unknown routes
 app.use((req, res) => {
