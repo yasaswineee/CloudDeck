@@ -4,7 +4,7 @@
 
 This log documents my real usage of the **Frigga Code0** VS Code extension on **CloudDeck (Mini Cloud Console)**:
 
-- **Phase A (Post-Build Review):** The initial CloudDeck backend and frontend were built earlier with Antigravity. Afterwards, I used Code0 in VS Code to review existing modules for security gaps, edge cases, and code quality.
+- **Phase A (Post-Build Review):** The initial CloudDeck backend and frontend were built earlier with Antigravity. Afterwards, I used Code0 in VS Code to review existing modules for security gaps, edge cases, and code quality. In Phase A, Code0 wrote the review and Antigravity applied the changes.
 - **Phase B (Feature Development):** After completing the initial build and reviews, I used Code0 to build new features and improvements.
 
 Code0 was **not** used to build the original project, and no entries are backdated.
@@ -15,7 +15,7 @@ Code0 was **not** used to build the original project, and no entries are backdat
 
 ### Phase A — Post-Build Reviews
 - [Entry 1: Auth & JWT Security Review](#entry-1)
-- [Entry 2: TO BE FILLED FROM MY ANSWERS](#entry-2)
+- [Entry 2: State Machine & Start/Stop/Terminate Edge-Case Review](#entry-2)
 - [Entry 3: TO BE FILLED FROM MY ANSWERS](#entry-3)
 
 ### Phase B — Feature Development
@@ -52,6 +52,9 @@ Code0 flagged 5 items:
 - **Rejected #4 (Email verification / password reset):** Out of assessment scope and requires an external SMTP/email service.
 - **Deferred #5 (Account lockout):** IP-level rate limiting (#2) already mitigates brute force without adding `User` schema complexity.
 
+### Who made the change
+Code0 reviewed; Antigravity applied the change.
+
 ### What I verified myself
 - Ran `JWT_SECRET="" node src/server.js` → exited immediately with code `1` (`Fatal: JWT_SECRET environment variable is required.`).
 - Sent `POST /api/auth/login` and checked response headers → confirmed `RateLimit-Limit: 100`, `RateLimit-Remaining: 99`, `RateLimit-Reset: 900`.
@@ -76,31 +79,49 @@ Code0 identified the issue. I applied the fix using Antigravity and verified it 
 ## Entry 2
 
 ### Task
-TO BE FILLED FROM MY ANSWERS
+State Machine & Start/Stop/Terminate Edge-Case Review
 
 ### Phase
-TO BE FILLED FROM MY ANSWERS
+Phase A (Post-build review)
 
 ### Date
-TO BE FILLED FROM MY ANSWERS
+2026-12-25
 
 ### What I asked Code0
-TO BE FILLED FROM MY ANSWERS
+"Review this state machine and the start/stop/terminate logic for edge cases: double clicks, invalid transitions, two open usage records. Explain each in simple words and suggest small fixes." (Code0 inspected `server/src/utils/stateMachine.js` and `server/src/controllers/instanceController.js`).
 
 ### What Code0 produced
-TO BE FILLED FROM MY ANSWERS
+Code0 flagged 3 items:
+1. Double-click race condition on `start` — suggested checking `if (instance.status !== 'pending') return 409`.
+2. Invalid transitions gap — suggested re-checking `if (instance.status !== nextStatus) throw ...` right before `instance.save()`.
+3. Two open `UsageRecord`s under concurrent requests — suggested replacing `findOne` + `create` with `UsageRecord.findOneAndUpdate({ instance, stoppedAt: null }, { $set: ... }, { new: true, upsert: false })` and returning `409` if `!usageRecord`.
 
 ### What I accepted or rejected and why
-TO BE FILLED FROM MY ANSWERS
+- **Accepted #1 (Double-click race condition) with a corrected fix:** Code0's `instance.status !== 'pending'` check would have broken restarting `stopped` servers (`stopped -> start`). Instead, replaced read-then-save in `createTransitionHandler` with an atomic `Instance.findOneAndUpdate({ _id, owner, status: previousStatus }, { $set: { status: nextStatus } }, { new: true })`, returning `409` if a concurrent request already changed the state.
+- **Rejected #2 (`instance.status !== nextStatus` before `save()`):** Dead code—a local JS property cannot change one line after assignment in single-threaded Node.
+- **Accepted #3 (Database guarantee against two open `UsageRecord`s) with a corrected fix:** Code0's `upsert: false` snippet returns `null` when no open record exists, which would block every valid `start`. Instead, added a MongoDB partial unique index on `UsageRecord` (`{ instance: 1 }`, `{ unique: true, partialFilterExpression: { stoppedAt: null } }`).
+
+### Who made the change
+Code0 reviewed; Antigravity applied the change.
 
 ### What I verified myself
-TO BE FILLED FROM MY ANSWERS
+- Fired two concurrent `POST /api/instances/:id/start` requests via `Promise.all` → returned `[ 200, 409 ]` and created only `1` open `UsageRecord`.
+- Verified `stopped -> start` restart still works (`200 running`), proving restarts were not broken.
+- Ran the full 18-request Newman/Postman suite (`npx newman run postman/Mini_Cloud_Console.postman_collection.json`) → `18/18` requests and `35/35` assertions passed (0 failed).
 
 ### Outcome
-TO BE FILLED FROM MY ANSWERS
+Made state transitions atomic and added a MongoDB partial unique index for open `UsageRecord`s in commit `a1cba1a` (`server/src/controllers/instanceController.js`, `server/src/models/UsageRecord.js`).
+
+Code0 identified the concurrency risk. I applied the corrected fixes using Antigravity and verified them with a concurrent double-start test (`[ 200, 409 ]`, `1` open record), a `stopped -> start` restart check (`200 running`), and the 18-request Newman/Postman suite (`18/18` requests, `35/35` assertions passed).
 
 ### Evidence
-TO BE FILLED FROM MY ANSWERS
+- Commit `a1cba1a` on `main`
+- Screenshots (from original Code0 chat):
+  - [`docs/screenshots/code0 task 2a.png`](docs/screenshots/code0%20task%202a.png)
+  - [`docs/screenshots/code0 task 2b.png`](docs/screenshots/code0%20task%202b.png)
+  - [`docs/screenshots/code0 task 2c.png`](docs/screenshots/code0%20task%202c.png)
+  - [`docs/screenshots/code0 task 2d.png`](docs/screenshots/code0%20task%202d.png)
+  - [`docs/screenshots/code0 task 2e.png`](docs/screenshots/code0%20task%202e.png)
 
 ---
 
@@ -122,6 +143,9 @@ TO BE FILLED FROM MY ANSWERS
 TO BE FILLED FROM MY ANSWERS
 
 ### What I accepted or rejected and why
+TO BE FILLED FROM MY ANSWERS
+
+### Who made the change
 TO BE FILLED FROM MY ANSWERS
 
 ### What I verified myself
@@ -153,6 +177,9 @@ TO BE FILLED FROM MY ANSWERS
 TO BE FILLED FROM MY ANSWERS
 
 ### What I accepted or rejected and why
+TO BE FILLED FROM MY ANSWERS
+
+### Who made the change
 TO BE FILLED FROM MY ANSWERS
 
 ### What I verified myself
