@@ -1,6 +1,6 @@
 # CloudDeck — Mini Cloud Console
 
-A full-stack MERN simulation of a cloud provider's console (built for the Frigga Cloud Software Developer Intern assessment). Users register, log in, launch pretend server instances, control their lifecycle (`start`, `stop`, `terminate`), and view pay-as-you-go usage billing.
+A full-stack MERN simulation of a cloud provider's console. Users register, log in, launch pretend server instances, control their lifecycle (`start`, `stop`, `terminate`), and view pay-as-you-go usage billing.
 
 ## What Problem It Models
 CloudDeck is a **simulation** (no real VMs are provisioned) that models real cloud-console engineering problems:
@@ -67,15 +67,17 @@ CloudDeck/
 │   ├── package.json
 │   └── src/
 │       ├── config/       # db.js, pricing.js
-│       ├── controllers/  # authController, instanceController, billingController
+│       ├── controllers/  # authController, instanceController, billingController, budgetController
 │       ├── middleware/   # auth.js, validate.js, errorHandler.js
 │       ├── models/       # User.js, Instance.js, UsageRecord.js
-│       ├── routes/       # authRoutes, instanceRoutes, billingRoutes
+│       ├── routes/       # authRoutes, instanceRoutes, billingRoutes, budgetRoutes
 │       ├── utils/        # stateMachine.js, billing.js
 │       ├── app.js
 │       └── server.js
+├── docs/screenshots/     # Code0 review & build screenshots
 ├── postman/
 │   └── Mini_Cloud_Console.postman_collection.json
+├── CODE0_DEVELOPMENT_LOG.md
 └── README.md
 ```
 
