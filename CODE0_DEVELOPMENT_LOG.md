@@ -136,10 +136,10 @@ Phase B (Feature development)
 2026-12-25
 
 ### What I asked Code0
-Asked Code0 on the `budget-guard` branch to add a `budget` field to the `User` model, validation middleware, and `GET/PUT /api/budget` routes, and then to plan the startup budget guard and billing summary extension.
+"This is a Node/Express/Mongoose project. Add a budget feature to the User model: a 'budget' field (Number, min 0, default null meaning no budget). Add two authenticated routes: GET /api/budget (returns the user's budget) and PUT /api/budget (sets it). Validate that the budget is a number >= 0 or null, and reject strings and objects (NoSQL injection safety). Follow the existing structure for routes, controllers and error handling. Keep it small, show me which files you change, and explain each change in simple words."
 
 ### What Code0 produced
-Code0 added `budget` (`Number`, `min: 0`, `default: null`) to `server/src/models/User.js`, added `validateBudget` in `server/src/middleware/validate.js` (changing its export to `{ validateRequest, validateBudget }`), created `server/src/controllers/budgetController.js` and `server/src/routes/budgetRoutes.js`, and mounted `/api/budget` in `server/src/app.js`. On the second prompt, Code0 created a plan note in `.code0/tasks/` and then hit its daily OpenRouter usage limit before implementing the remaining enforcement/UI.
+Code0 added `budget` (`Number`, `min: 0`, `default: null`) to `server/src/models/User.js`, added `validateBudget` in `server/src/middleware/validate.js` (changing `module.exports` to `{ validateRequest, validateBudget }`), created `server/src/controllers/budgetController.js` and `server/src/routes/budgetRoutes.js`, and mounted `/api/budget` in `server/src/app.js`. After the server failed with `exit 1` due to `validate.js` changing from a default export to an object, Code0 updated `authRoutes.js` and `instanceRoutes.js` to destructure `{ validateRequest, validateBudget }`. Later, on a follow-up prompt, Code0 created a plan note in `.code0/tasks/` and hit its daily OpenRouter usage limit before implementing the remaining enforcement/UI.
 
 ### What I accepted or rejected and why
 - **Accepted Code0's `/api/budget` implementation** (`62339ff`) after verifying all 8 route tests (`200`, `400`, `401`) and regression checks.
@@ -157,8 +157,10 @@ Code0 built `User.budget`, `validateBudget`, and `GET/PUT /api/budget` (`62339ff
 Budget Guard is live across backend, frontend, and Postman tests, and merged from `budget-guard` into `main`.
 
 ### Evidence
-- Commit `62339ff` on `budget-guard` + merge into `main`
-- Screenshot: [MISSING: ask user — save any Task 3 Code0 screenshot(s) in `docs/screenshots/` if desired]
+- Commit `62339ff` on `budget-guard` + merge into `main` (`65db2f1`)
+- Screenshots (from original Code0 chat):
+  - [`docs/screenshots/code0 task 3a.png`](docs/screenshots/code0%20task%203a.png)
+  - [`docs/screenshots/code0 task 3b.png`](docs/screenshots/code0%20task%203b.png)
 
 ---
 
