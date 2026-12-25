@@ -119,40 +119,39 @@ function createTransitionHandler(action) {
       const previousStatus = instance.status;
       const nextStatus = getNextStatus(previousStatus, action);
 
-      if (action === 'start') {
-        const existingOpen = await UsageRecord.findOne({
-          instance: instance._id,
-          stoppedAt: null,
+      // Atomically claim the state transition so concurrent double-clicks cannot both succeed
+      const updatedInstance = await Instance.findOneAndUpdate(
+        { _id: instance._id, owner: req.user._id, status: previousStatus },
+        { $set: { status: nextStatus } },
+        { new: true }
+      );
+
+      if (!updatedInstance) {
+        return res.status(409).json({
+          success: false,
+          message: 'Instance state changed concurrently, please refresh and retry',
         });
+      }
 
-        if (existingOpen) {
-          return res.status(409).json({
-            success: false,
-            message: 'Instance already has an active usage record',
-          });
-        }
-
+      if (action === 'start') {
         await UsageRecord.create({
-          instance: instance._id,
+          instance: updatedInstance._id,
           owner: req.user._id,
           startedAt: new Date(),
           stoppedAt: null,
-          pricePerHour: instance.pricePerHour,
+          pricePerHour: updatedInstance.pricePerHour,
         });
       } else if (action === 'stop' || (action === 'terminate' && previousStatus === 'running')) {
         await UsageRecord.findOneAndUpdate(
-          { instance: instance._id, stoppedAt: null },
+          { instance: updatedInstance._id, stoppedAt: null },
           { stoppedAt: new Date() },
           { new: true }
         );
       }
 
-      instance.status = nextStatus;
-      await instance.save();
-
       return res.status(200).json({
         success: true,
-        instance,
+        instance: updatedInstance,
       });
     } catch (err) {
       return next(err);

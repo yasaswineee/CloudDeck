@@ -33,4 +33,13 @@ const usageRecordSchema = new mongoose.Schema(
   }
 );
 
+// Guarantee at most one open (stoppedAt: null) usage record per instance
+usageRecordSchema.index(
+  { instance: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { stoppedAt: null },
+  }
+);
+
 module.exports = mongoose.model('UsageRecord', usageRecordSchema);
