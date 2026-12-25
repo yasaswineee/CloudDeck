@@ -442,6 +442,122 @@
         "method": "GET",
         "url": "{{baseUrl}}/api/billing/summary"
       }
+    },
+    {
+      "name": "12. Budget - Get Current (null)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has budget property', () => pm.expect(pm.response.json()).to.have.property('budget'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/budget"
+      }
+    },
+    {
+      "name": "13. Budget - Set Low Budget (1 INR)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Budget is 1', () => pm.expect(pm.response.json().budget).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"budget\": 1\n}" },
+        "url": "{{baseUrl}}/api/budget"
+      }
+    },
+    {
+      "name": "Negative - Budget Exceeded on Launch (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+              "pm.test('Budget exceeded message', () => pm.expect(pm.response.json().message).to.include('Budget exceeded'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"over-budget-srv\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Negative - Budget Invalid String (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('success is false', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"budget\": \"abc\"\n}" },
+        "url": "{{baseUrl}}/api/budget"
+      }
+    },
+    {
+      "name": "14. Budget - Clear Budget (null)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Budget is null', () => pm.expect(pm.response.json().budget).to.eql(null));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"budget\": null\n}" },
+        "url": "{{baseUrl}}/api/budget"
+      }
     }
   ]
 }

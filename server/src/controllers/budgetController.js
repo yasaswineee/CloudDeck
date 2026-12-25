@@ -17,7 +17,7 @@ async function getBudget(req, res) {
  */
 async function setBudget(req, res, next) {
   try {
-    const { budget } = req.body;
+    const budget = req.body ? req.body.budget : undefined;
 
     const user = await User.findById(req.user._id);
     user.budget = budget === undefined ? null : budget;

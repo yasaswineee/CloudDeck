@@ -23,7 +23,7 @@ function validateRequest(req, res, next) {
  * (NoSQL injection safety). Applied as express-validator middleware.
  */
 function validateBudget(req, res, next) {
-  const { budget } = req.body;
+  const budget = req.body ? req.body.budget : undefined;
 
   // Allow null (no budget)
   if (budget === null || budget === undefined) {

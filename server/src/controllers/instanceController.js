@@ -2,9 +2,28 @@ const Instance = require('../models/Instance');
 const UsageRecord = require('../models/UsageRecord');
 const { INSTANCE_PRICES } = require('../config/pricing');
 const { getNextStatus } = require('../utils/stateMachine');
-const { calculateUsageCost } = require('../utils/billing');
+const { calculateUsageCost, wouldExceedBudget } = require('../utils/billing');
 
 const MAX_ACTIVE_INSTANCES = 5;
+
+/**
+ * Checks whether launching or starting an instance with `pricePerHour` would
+ * exceed the user's budget (using current usage + 24h projection).
+ */
+async function checkBudgetLimit(user, pricePerHour) {
+  if (user.budget === null || user.budget === undefined) {
+    return null;
+  }
+
+  const records = await UsageRecord.find({ owner: user._id });
+  const { totalCost } = calculateUsageCost(records);
+  const { exceeded, projectedCost } = wouldExceedBudget(totalCost, pricePerHour, user.budget);
+
+  if (exceeded) {
+    return `Budget exceeded: projected 24h cost (₹${projectedCost}) exceeds your ₹${user.budget} budget`;
+  }
+  return null;
+}
 
 /**
  * Finds an instance by ID only if it belongs to userId.
@@ -35,6 +54,14 @@ async function launchInstance(req, res, next) {
     }
 
     const pricePerHour = INSTANCE_PRICES[size];
+
+    const budgetError = await checkBudgetLimit(req.user, pricePerHour);
+    if (budgetError) {
+      return res.status(409).json({
+        success: false,
+        message: budgetError,
+      });
+    }
 
     const instance = await Instance.create({
       owner: req.user._id,
@@ -118,6 +145,16 @@ function createTransitionHandler(action) {
 
       const previousStatus = instance.status;
       const nextStatus = getNextStatus(previousStatus, action);
+
+      if (action === 'start') {
+        const budgetError = await checkBudgetLimit(req.user, instance.pricePerHour);
+        if (budgetError) {
+          return res.status(409).json({
+            success: false,
+            message: budgetError,
+          });
+        }
+      }
 
       // Atomically claim the state transition so concurrent double-clicks cannot both succeed
       const updatedInstance = await Instance.findOneAndUpdate(

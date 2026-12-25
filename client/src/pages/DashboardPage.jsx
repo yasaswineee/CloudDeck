@@ -16,7 +16,14 @@ import InstanceCard from '../components/InstanceCard';
 export default function DashboardPage() {
   const location = useLocation();
   const [instances, setInstances] = useState([]);
-  const [summary, setSummary] = useState({ totalCost: 0, activeCount: 0, runningCount: 0 });
+  const [summary, setSummary] = useState({
+    totalCost: 0,
+    activeCount: 0,
+    runningCount: 0,
+    budget: null,
+    percentUsed: null,
+    warning: false,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState(() => location.state?.message || '');
@@ -35,6 +42,9 @@ export default function DashboardPage() {
         totalCost: billData.totalCost ?? 0,
         activeCount: billData.activeCount ?? 0,
         runningCount: billData.runningCount ?? 0,
+        budget: billData.budget ?? null,
+        percentUsed: billData.percentUsed ?? null,
+        warning: Boolean(billData.warning),
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load your servers.');
@@ -121,6 +131,22 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Budget Warning Banner (80%+ of budget) */}
+      {summary.budget !== null && summary.warning && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-900">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              <strong>Budget Warning:</strong> You have used {summary.percentUsed}% (₹
+              {Number(summary.totalCost).toFixed(2)} of ₹{Number(summary.budget).toFixed(2)}).
+            </span>
+          </div>
+          <Link to="/billing" className="text-xs font-semibold text-amber-800 hover:underline shrink-0">
+            Manage Budget
+          </Link>
+        </div>
+      )}
 
       {/* Feedback banners */}
       {toast && (

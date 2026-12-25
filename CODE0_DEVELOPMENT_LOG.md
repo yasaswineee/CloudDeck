@@ -16,10 +16,9 @@ Code0 was **not** used to build the original project, and no entries are backdat
 ### Phase A — Post-Build Reviews
 - [Entry 1: Auth & JWT Security Review](#entry-1)
 - [Entry 2: State Machine & Start/Stop/Terminate Edge-Case Review](#entry-2)
-- [Entry 3: TO BE FILLED FROM MY ANSWERS](#entry-3)
 
 ### Phase B — Feature Development
-- [Entry 4: TO BE FILLED FROM MY ANSWERS](#entry-4)
+- [Entry 3: Budget Guard (Initial Endpoints via Code0, Enforcement & UI Completed via Antigravity)](#entry-3)
 
 ---
 
@@ -128,75 +127,48 @@ Code0 identified the concurrency risk. I applied the corrected fixes using Antig
 ## Entry 3
 
 ### Task
-TO BE FILLED FROM MY ANSWERS
+Budget Guard (`User.budget`, `GET/PUT /api/budget`, Launch/Start blocking, and 80% warning UI)
 
 ### Phase
-TO BE FILLED FROM MY ANSWERS
+Phase B (Feature development)
 
 ### Date
-TO BE FILLED FROM MY ANSWERS
+2026-12-25
 
 ### What I asked Code0
-TO BE FILLED FROM MY ANSWERS
+Asked Code0 on the `budget-guard` branch to add a `budget` field to the `User` model, validation middleware, and `GET/PUT /api/budget` routes, and then to plan the startup budget guard and billing summary extension.
 
 ### What Code0 produced
-TO BE FILLED FROM MY ANSWERS
+Code0 added `budget` (`Number`, `min: 0`, `default: null`) to `server/src/models/User.js`, added `validateBudget` in `server/src/middleware/validate.js` (changing its export to `{ validateRequest, validateBudget }`), created `server/src/controllers/budgetController.js` and `server/src/routes/budgetRoutes.js`, and mounted `/api/budget` in `server/src/app.js`. On the second prompt, Code0 created a plan note in `.code0/tasks/` and then hit its daily OpenRouter usage limit before implementing the remaining enforcement/UI.
 
 ### What I accepted or rejected and why
-TO BE FILLED FROM MY ANSWERS
+- **Accepted Code0's `/api/budget` implementation** (`62339ff`) after verifying all 8 route tests (`200`, `400`, `401`) and regression checks.
+- **Fixed risks noticed during inspection:** Guarded `req.body` in `validateBudget` and `budgetController.setBudget` against empty request bodies, removed unused `validateBudget` imports from `authRoutes.js` and `instanceRoutes.js`, and added `.code0/` to `.gitignore`.
+- **Completed remaining Budget Guard via Antigravity:** Added `getBudgetStatus` (80% warning) and `wouldExceedBudget` (24h projection) in `billing.js`, enforced `409` blocking in `launchInstance` & `startInstance`, added the Budget Guard UI in `DashboardPage.jsx` & `BillingPage.jsx`, and added 5 Postman tests.
 
 ### Who made the change
-TO BE FILLED FROM MY ANSWERS
+Code0 built `User.budget`, `validateBudget`, and `GET/PUT /api/budget` (`62339ff`). Antigravity fixed edge-case guards and completed Launch/Start enforcement, React UI, and Postman tests after Code0 hit its daily limit.
 
 ### What I verified myself
-TO BE FILLED FROM MY ANSWERS
+- Tested all 8 `GET/PUT /api/budget` cases (`200`, `400` on `"abc"`, `{"$gt": 0}`, `-5`, and `401` with no token) — all passed.
+- Verified `Start` blocked over budget (`409 Budget exceeded: projected 24h cost (₹48) exceeds your ₹10 budget`), empty-body `PUT /api/budget` (`200`), `vite build` (`597ms`), and the full 23-request Newman/Postman suite (`23/23` requests, `45/45` assertions passed).
 
 ### Outcome
-TO BE FILLED FROM MY ANSWERS
+Budget Guard is live across backend, frontend, and Postman tests, and merged from `budget-guard` into `main`.
 
 ### Evidence
-TO BE FILLED FROM MY ANSWERS
-
----
-
-## Entry 4
-
-### Task
-TO BE FILLED FROM MY ANSWERS
-
-### Phase
-TO BE FILLED FROM MY ANSWERS
-
-### Date
-TO BE FILLED FROM MY ANSWERS
-
-### What I asked Code0
-TO BE FILLED FROM MY ANSWERS
-
-### What Code0 produced
-TO BE FILLED FROM MY ANSWERS
-
-### What I accepted or rejected and why
-TO BE FILLED FROM MY ANSWERS
-
-### Who made the change
-TO BE FILLED FROM MY ANSWERS
-
-### What I verified myself
-TO BE FILLED FROM MY ANSWERS
-
-### Outcome
-TO BE FILLED FROM MY ANSWERS
-
-### Evidence
-TO BE FILLED FROM MY ANSWERS
+- Commit `62339ff` on `budget-guard` + merge into `main`
+- Screenshot: [MISSING: ask user — save any Task 3 Code0 screenshot(s) in `docs/screenshots/` if desired]
 
 ---
 
 ## Reflection
 
 ### What I learned
-TO BE FILLED FROM MY ANSWERS
+- Pure utility functions (`stateMachine.js`, `billing.js`) and database-level constraints (MongoDB partial unique indexes and atomic `findOneAndUpdate`) make business rules much safer and easier to test than controller-only checks.
+- Always test AI-generated code against real edge cases (empty request bodies, concurrent clicks, restarts) instead of assuming it works.
 
 ### Where Code0's suggestions were weak or wrong
-TO BE FILLED FROM MY ANSWERS
+- In Task 1, Code0 suggested placing `JWT_SECRET` validation in `app.js` (before `dotenv.config()` runs in `server.js`) and suggested switching to `httpOnly` cookies without accounting for `protect` middleware, Axios, or Postman tests.
+- In Task 2, Code0's three code snippets had real bugs: `status !== 'pending'` would have broken restarting `stopped` servers, `status !== nextStatus` was dead code, and `findOneAndUpdate(..., { upsert: false })` would have blocked every valid `start`.
+- In Task 3, Code0 changed `validate.js` from a default export to a named export, left unused imports in `authRoutes.js` / `instanceRoutes.js`, and didn't guard `req.body` against empty payloads.

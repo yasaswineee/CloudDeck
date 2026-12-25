@@ -6,7 +6,6 @@ const usageRecordSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Instance',
       required: [true, 'Instance reference is required'],
-      index: true,
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,

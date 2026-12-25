@@ -1,6 +1,6 @@
 const Instance = require('../models/Instance');
 const UsageRecord = require('../models/UsageRecord');
-const { calculateUsageCost, roundMoney } = require('../utils/billing');
+const { calculateUsageCost, roundMoney, getBudgetStatus } = require('../utils/billing');
 
 /**
  * GET /api/billing/summary
@@ -53,12 +53,16 @@ async function getBillingSummary(req, res, next) {
       };
     });
 
+    const totalCost = roundMoney(rawTotalCost);
+    const budgetStatus = getBudgetStatus(totalCost, req.user.budget);
+
     return res.status(200).json({
       success: true,
       data: {
-        totalCost: roundMoney(rawTotalCost),
+        totalCost,
         activeCount,
         runningCount,
+        ...budgetStatus,
         perInstance,
       },
     });

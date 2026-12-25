@@ -1,4 +1,6 @@
 const MS_PER_HOUR = 1000 * 60 * 60;
+const BUDGET_WARNING_PERCENT = 80;
+const BUDGET_PROJECTION_HOURS = 24;
 
 /**
  * Round a number to 2 decimal places for currency display.
@@ -52,8 +54,48 @@ function calculateUsageCost(records = [], now = new Date()) {
   };
 }
 
+/**
+ * Compute budget usage percentage and 80% warning flag.
+ */
+function getBudgetStatus(totalCost, budget) {
+  if (budget === null || budget === undefined) {
+    return { budget: null, percentUsed: null, warning: false };
+  }
+
+  if (budget <= 0) {
+    const percentUsed = totalCost > 0 ? 100 : 0;
+    return { budget: 0, percentUsed, warning: totalCost > 0 };
+  }
+
+  const percentUsed = roundMoney((totalCost / budget) * 100);
+  return {
+    budget,
+    percentUsed,
+    warning: percentUsed >= BUDGET_WARNING_PERCENT,
+  };
+}
+
+/**
+ * Check if adding a 24-hour projection for an instance would exceed the user's budget.
+ */
+function wouldExceedBudget(currentTotalCost, pricePerHour, budget) {
+  if (budget === null || budget === undefined) {
+    return { exceeded: false, projectedCost: roundMoney(currentTotalCost) };
+  }
+
+  const projectedCost = roundMoney(currentTotalCost + pricePerHour * BUDGET_PROJECTION_HOURS);
+  return {
+    exceeded: projectedCost > budget,
+    projectedCost,
+  };
+}
+
 module.exports = {
+  BUDGET_WARNING_PERCENT,
+  BUDGET_PROJECTION_HOURS,
   roundMoney,
   calculateRecordUsage,
   calculateUsageCost,
+  getBudgetStatus,
+  wouldExceedBudget,
 };

@@ -13,6 +13,7 @@ CloudDeck is a **simulation** (no real VMs are provisioned) that models real clo
 - **Instances Dashboard:** Summary bar (Active Servers `x/5`, Running Now, Total Cost), color-coded status badges, state-machine-aware action buttons, inline Terminate confirmation, and loading/empty/error states.
 - **Launch Server:** Form with name validation and server-side pricing (`small` ₹2/hr, `medium` ₹4/hr, `large` ₹8/hr) with clear `409` quota-exceeded feedback.
 - **Billing Summary:** Total cost across all usage so far (including currently running servers metered up to `now`) and a per-instance breakdown table.
+- **Budget Guard:** Optional user spending limit (`GET/PUT /api/budget`), 80% warning banner on the Dashboard & Billing pages, and `409` blocking when a 24h projection on Launch/Start would exceed the budget.
 
 ## Tech Stack
 
@@ -24,7 +25,7 @@ CloudDeck is a **simulation** (no real VMs are provisioned) that models real clo
 | **Styling & Icons** | Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react` | Utility-first responsive styling and SVG icons |
 | **Backend** | Node.js + Express | REST API routing, middleware pipeline, and central error handler |
 | **Database** | MongoDB Atlas + Mongoose | Document schemas (`User`, `Instance`, `UsageRecord`) with indexes & validation |
-| **Auth & Security** | `bcryptjs` + `jsonwebtoken` | Salted password hashing and signed JWT verification |
+| **Auth & Security** | `bcryptjs`, `jsonwebtoken`, `express-rate-limit` | Salted password hashing, signed JWT verification, and `/api/auth` rate limiting |
 | **Validation** | `express-validator` | Strict type & format validation (rejects object payloads to block NoSQL injection) |
 | **API Testing** | Postman + `newman` | Automated status-code and response-shape assertions |
 
@@ -113,10 +114,12 @@ Open `http://localhost:5173` in your browser.
 | `POST /api/instances/:id/start` | Bearer | Transition `pending`/`stopped` → `running`, open `UsageRecord` |
 | `POST /api/instances/:id/stop` | Bearer | Transition `running` → `stopped`, close `UsageRecord` |
 | `POST /api/instances/:id/terminate` | Bearer | Transition to `terminated`, close open `UsageRecord` if running |
-| `GET /api/billing/summary` | Bearer | Total cost, active/running counts, per-instance breakdown |
+| `GET /api/billing/summary` | Bearer | Total cost, active/running counts, budget status, per-instance breakdown |
+| `GET /api/budget` | Bearer | Get current user's budget (`null` if unset) |
+| `PUT /api/budget` | Bearer | Set or clear (`null`) current user's budget |
 
 ## Postman Test Results (`npx newman run`)
-Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 assertions passed (0 failed)** in 11.2s.
+Executed against live Express + MongoDB Atlas: **23/23 requests passed, 45/45 assertions passed (0 failed)** in 37.3s.
 
 | Test Case | Expected Result | Actual Result (from Newman run) |
 | --- | --- | --- |
@@ -138,6 +141,11 @@ Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 as
 | Negative: Another User's Instance (`GET /api/instances/:id`) | 404 Not Found | Passed — `404 Not Found`, `success: false` |
 | Negative: Quota Check (`POST /api/instances`) | 409 when 5 active (201 if < 5) | Passed — `201 Created` (1 active in fresh DB; `409` verified in Bug Bash) |
 | Negative: Billing No Token (`GET /api/billing/summary`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
+| 12. Budget - Get Current (`GET /api/budget`) | 200 OK, `budget` property | Passed — `200 OK`, `budget: null` |
+| 13. Budget - Set Low Budget (`PUT /api/budget`) | 200 OK, `budget: 1` | Passed — `200 OK`, `budget: 1` |
+| Negative: Budget Exceeded on Launch (`POST /api/instances`) | 409 Conflict, `Budget exceeded` | Passed — `409 Conflict`, `Budget exceeded` |
+| Negative: Budget Invalid String (`PUT /api/budget`) | 400 Bad Request | Passed — `400 Bad Request`, `success: false` |
+| 14. Budget - Clear Budget (`PUT /api/budget`) | 200 OK, `budget: null` | Passed — `200 OK`, `budget: null` |
 
 ## Security Notes
 - **Password hashing:** Passwords are salted and hashed with `bcryptjs` (`10` rounds); `passwordHash` has `select: false` on the `User` schema and is never returned in API responses.
@@ -149,14 +157,27 @@ Executed against live Express + MongoDB Atlas: **18/18 requests passed, 35/35 as
 ## Known Limitations
 - **JWT stored in `localStorage`:** Vulnerable to XSS compared to `httpOnly` cookies (chosen for simplicity in this SPA).
 - **No email verification or password reset:** Accounts are immediately active on registration.
-- **No rate limiting:** Auth and instance endpoints do not yet use `express-rate-limit`.
+- **Partial rate limiting:** `/api/auth` is rate-limited (`100` req / 15 min), while `/api/instances`, `/api/billing`, and `/api/budget` do not yet have rate limiting.
 - **Simulated servers:** No real containers or VMs are created; instances are database records.
 - **All-time billing only:** `/api/billing/summary` sums all usage records rather than filtering by monthly billing cycles.
 - **No automated Jest/Vitest suite:** Verification relies on pure-function Node checks, `vite build`, and the Postman/Newman collection.
+- **AI workflow history:** Code0 was used after the initial build for reviews, and then for new features.
 
 ## Future Improvements
 - Move JWTs to `httpOnly` + `Secure` cookies with CSRF protection.
-- Add monthly billing periods and budget alerts (bill-shock guard).
-- Add `express-rate-limit` on auth routes and automated unit/integration tests.
+- Add monthly billing cycle filtering and email/webhook budget alerts.
+- Add rate limiting on instance/billing routes and automated Jest/Vitest unit tests.
+
+## AI Development Experience
+- **Initial Build (Antigravity):** The original CloudDeck backend (Express, Mongoose models, JWT auth, state machine, billing math) and React + Tailwind frontend were built step-by-step with Antigravity.
+- **Phase A — Post-Build Reviews (Code0 + Antigravity):** After the initial build, I used the **Frigga Code0** VS Code extension to review existing modules for security and concurrency gaps. In Phase A, Code0 wrote the reviews and Antigravity applied the verified fixes.
+- **Phase B — Feature Development (Code0 + Antigravity):** On the `budget-guard` branch, I used Code0 to build the `User.budget` field, `validateBudget` middleware, and `GET/PUT /api/budget` endpoints. When Code0 hit its daily OpenRouter limit, Antigravity completed the remaining Launch/Start budget enforcement, 80% warning UI, and Postman tests.
+
+**Task Summaries:**
+- **Task 1 (Phase A — Auth & JWT Review):** Added `/api/auth` rate limiting and `JWT_SECRET` startup validation; deferred `httpOnly` cookies and rejected out-of-scope email flows.
+- **Task 2 (Phase A — State Machine Review):** Caught buggy snippets in Code0's response and applied an atomic `Instance.findOneAndUpdate` transition + MongoDB partial unique index for open `UsageRecord`s.
+- **Task 3 (Phase B — Budget Guard):** Code0 built `User.budget` and `GET/PUT /api/budget`; Antigravity completed 24h-projection blocking, 80% warning UI, and Postman tests.
+
+See [CODE0_DEVELOPMENT_LOG.md](CODE0_DEVELOPMENT_LOG.md) for full details, verification outputs, and screenshots.
 
 
