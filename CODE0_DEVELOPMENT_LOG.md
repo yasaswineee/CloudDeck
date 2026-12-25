@@ -60,6 +60,8 @@ Code0 flagged 5 items:
 ### Outcome
 Added fail-fast `JWT_SECRET` validation and `/api/auth` rate limiting in commit `e916979` (`server/package.json`, `server/package-lock.json`, `server/src/app.js`, `server/src/server.js`).
 
+Code0 identified the issue. I applied the fix using Antigravity and verified it by running `JWT_SECRET="" node src/server.js` (confirming fail-fast exit code 1), checking `RateLimit-*` headers on `POST /api/auth/login`, and running the full 18-request Newman/Postman suite (`18/18` requests, `35/35` assertions passed).
+
 ### Evidence
 - Commit `e916979` on `main`
 - Screenshots:
