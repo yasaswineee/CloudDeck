@@ -19,6 +19,7 @@ Code0 was **not** used to build the original project, and no entries are backdat
 
 ### Phase B — Feature Development
 - [Entry 3: Budget Guard (Initial Endpoints via Code0, Enforcement & UI Completed via Antigravity)](#entry-3)
+- [Entry 4: Budget Guard — Enforce on Start Only & Update Postman Tests](#entry-4)
 
 ---
 
@@ -161,6 +162,46 @@ Budget Guard is live across backend, frontend, and Postman tests, and merged fro
 - Screenshots (from original Code0 chat):
   - [`docs/screenshots/code0-task-3a.png`](docs/screenshots/code0-task-3a.png)
   - [`docs/screenshots/code0-task-3b.png`](docs/screenshots/code0-task-3b.png)
+
+---
+
+## Entry 4
+
+### Task
+Budget Guard — Enforce on Start Only & Update Postman Tests
+
+### Phase
+Phase B (Feature development)
+
+### Date
+2026-12-26
+
+### What I asked Code0
+"Update Budget Guard so it only blocks starting an instance, not launching one (since a `pending` server costs ₹0 until it starts). Specifically: 1. In `server/src/controllers/instanceController.js`, remove `checkBudgetLimit` from `launchInstance`, while keeping it in `startInstance`. 2. In `client/src/pages/BillingPage.jsx`, update the Budget Guard description text from `blocks Launch/Start` to `blocks Start`. 3. In `postman/Mini_Cloud_Console.postman_collection.json`, change `Negative - Budget Exceeded on Launch (409)` so it launches a server (`201`) and then tests that `POST /api/instances/{{budgetTestInstanceId}}/start` returns `409` with `'Budget exceeded'`. Keep all other code unchanged and explain each change in simple words."
+
+### What Code0 produced
+Code0 removed `checkBudgetLimit` from `launchInstance` in `server/src/controllers/instanceController.js` (keeping it in `startInstance`), updated the Budget Guard description in `client/src/pages/BillingPage.jsx`, and split the Postman test into `Negative - Budget Exceeded - Launch (201)` (saving `{{budgetTestInstanceId}}`) and `Negative - Budget Exceeded on Start (409)`.
+
+### What I accepted or rejected and why
+Accepted all three changes as-is after inspecting `git diff`—blocking `Start` rather than `Launch` matches real cloud billing because `pending` instances cost ₹0 until started.
+
+### Who made the change
+Code0 made the code and Postman changes (`c057f37`).
+
+### What I verified myself
+- Ran `cd /Users/yasaswine/Downloads/CloudDeck && npx newman run postman/Mini_Cloud_Console.postman_collection.json` myself in the VS Code terminal → `24/24` requests and `47/47` assertions passed (`0` failed), confirming `Launch` returned `201` and `Start` returned `409 Budget exceeded`.
+- Antigravity verified `cd client && npm run build` (`✓ built in 622ms`).
+
+### Outcome
+Budget Guard now allows launching `pending` instances (`201`) and blocks `Start` (`409`) when a 24h projection exceeds the user's budget (`c057f37`).
+
+### Evidence
+- Commit `c057f37` on `main`
+- Screenshots (from original Code0 chat):
+  - [`docs/screenshots/code0-task-4a.png`](docs/screenshots/code0-task-4a.png)
+  - [`docs/screenshots/code0-task-4b.png`](docs/screenshots/code0-task-4b.png)
+  - [`docs/screenshots/code0-task-4c.png`](docs/screenshots/code0-task-4c.png)
+  - [`docs/screenshots/code0-task-4d.png`](docs/screenshots/code0-task-4d.png)
 
 ---
 
