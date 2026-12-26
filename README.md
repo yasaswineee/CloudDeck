@@ -150,6 +150,20 @@ Executed against live Express + MongoDB Atlas: **30/30 requests passed, 55/55 as
 | Negative: Budget Invalid String (`PUT /api/budget`) | 400 Bad Request | Passed — `400 Bad Request`, `success: false` |
 | 14. Budget - Clear Budget (`PUT /api/budget`) | 200 OK, `budget: null` | Passed — `200 OK`, `budget: null` |
 
+## Screenshots
+
+### Instances Dashboard
+![CloudDeck Instances Dashboard](docs/screenshots/app-dashboard.png)
+
+### Billing & Budget Guard
+![CloudDeck Billing Summary and Budget Guard](docs/screenshots/app-billing.png)
+
+### Budget Exceeded on Start (`409 Conflict`)
+![CloudDeck Budget Exceeded Error](docs/screenshots/app-budget-error.png)
+
+### Quota Exceeded on 6th Launch (`409 Conflict`)
+![CloudDeck Quota Exceeded Error](docs/screenshots/app-quota-error.png)
+
 ## Security Notes
 - **Password hashing:** Passwords are salted and hashed with `bcryptjs` (`10` rounds); `passwordHash` has `select: false` on the `User` schema and is never returned in API responses.
 - **Generic login errors:** Wrong email and wrong password both return `401 Invalid email or password` to prevent account enumeration.
