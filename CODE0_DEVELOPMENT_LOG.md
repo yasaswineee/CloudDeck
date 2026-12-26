@@ -67,11 +67,11 @@ Code0 identified the issue. I applied the fix using Antigravity and verified it 
 ### Evidence
 - Commit `e916979` on `main`
 - Screenshots:
-  - [`docs/screenshots/code0 task 1a.png`](docs/screenshots/code0%20task%201a.png)
-  - [`docs/screenshots/code0 task 1b.png`](docs/screenshots/code0%20task%201b.png)
-  - [`docs/screenshots/code0 task 1c.png`](docs/screenshots/code0%20task%201c.png)
-  - [`docs/screenshots/code0 task 1d.png`](docs/screenshots/code0%20task%201d.png)
-  - [`docs/screenshots/codeo task 1e.png`](docs/screenshots/codeo%20task%201e.png)
+  - [`docs/screenshots/code0-task-1a.png`](docs/screenshots/code0-task-1a.png)
+  - [`docs/screenshots/code0-task-1b.png`](docs/screenshots/code0-task-1b.png)
+  - [`docs/screenshots/code0-task-1c.png`](docs/screenshots/code0-task-1c.png)
+  - [`docs/screenshots/code0 -task-1d.png`](docs/screenshots/code0%20-task-1d.png)
+  - [`docs/screenshots/codeo-task-1e.png`](docs/screenshots/codeo-task-1e.png)
 
 ---
 
@@ -116,11 +116,11 @@ Code0 identified the concurrency risk. I applied the corrected fixes using Antig
 ### Evidence
 - Commit `a1cba1a` on `main`
 - Screenshots (from original Code0 chat):
-  - [`docs/screenshots/code0 task 2a.png`](docs/screenshots/code0%20task%202a.png)
-  - [`docs/screenshots/code0 task 2b.png`](docs/screenshots/code0%20task%202b.png)
-  - [`docs/screenshots/code0 task 2c.png`](docs/screenshots/code0%20task%202c.png)
-  - [`docs/screenshots/code0 task 2d.png`](docs/screenshots/code0%20task%202d.png)
-  - [`docs/screenshots/code0 task 2e.png`](docs/screenshots/code0%20task%202e.png)
+  - [`docs/screenshots/code0-task-2a.png`](docs/screenshots/code0-task-2a.png)
+  - [`docs/screenshots/code0-task-2b.png`](docs/screenshots/code0-task-2b.png)
+  - [`docs/screenshots/code0-task-2c.png`](docs/screenshots/code0-task-2c.png)
+  - [`docs/screenshots/code0-task-2d.png`](docs/screenshots/code0-task-2d.png)
+  - [`docs/screenshots/code0-task-2e.png`](docs/screenshots/code0-task-2e.png)
 
 ---
 
@@ -159,8 +159,8 @@ Budget Guard is live across backend, frontend, and Postman tests, and merged fro
 ### Evidence
 - Commit `62339ff` on `budget-guard` + merge into `main` (`65db2f1`)
 - Screenshots (from original Code0 chat):
-  - [`docs/screenshots/code0 task 3a.png`](docs/screenshots/code0%20task%203a.png)
-  - [`docs/screenshots/code0 task 3b.png`](docs/screenshots/code0%20task%203b.png)
+  - [`docs/screenshots/code0-task-3a.png`](docs/screenshots/code0-task-3a.png)
+  - [`docs/screenshots/code0-task-3b.png`](docs/screenshots/code0-task-3b.png)
 
 ---
 
