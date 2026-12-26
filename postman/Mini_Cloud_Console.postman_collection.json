@@ -369,17 +369,88 @@
       }
     },
     {
-      "name": "Negative - Quota Exceeded (409 after 5 active)",
+      "name": "Quota Setup - Login User 2 (sets {{tokenUser2}})",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status is 409 when 5 active instances exist (or 201 if < 5)', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
-              "if (pm.response.code === 409) {",
-              "  pm.test('Quota error message', () => pm.expect(pm.response.json().message).to.include('Quota exceeded'));",
-              "}"
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenUser2', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"grace@example.com\",\n  \"password\": \"password123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Quota Setup - Launch 1 (User 2)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser2}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"quota-srv-1\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Quota Setup - Launch 2 (User 2)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser2}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"quota-srv-2\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Quota Setup - Launch 3 (User 2)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser2}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"quota-srv-3\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Quota Setup - Launch 4 (User 2)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser2}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"quota-srv-4\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Quota Setup - Launch 5 (User 2)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser2}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"quota-srv-5\",\n  \"size\": \"small\"\n}" },
+        "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Negative - Quota Exceeded (6th launch -> 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+              "const json = pm.response.json();",
+              "pm.test('success is false', () => pm.expect(json.success).to.eql(false));",
+              "pm.test('Quota error message', () => pm.expect(json.message).to.include('Quota exceeded'));"
             ]
           }
         }
@@ -387,12 +458,12 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Authorization", "value": "Bearer {{tokenUser2}}" },
           { "key": "Content-Type", "value": "application/json" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"quota-test-instance\",\n  \"size\": \"medium\"\n}"
+          "raw": "{\n  \"name\": \"quota-srv-6\",\n  \"size\": \"medium\"\n}"
         },
         "url": "{{baseUrl}}/api/instances"
       }

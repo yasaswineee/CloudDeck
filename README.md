@@ -121,7 +121,7 @@ Open `http://localhost:5173` in your browser.
 | `PUT /api/budget` | Bearer | Set or clear (`null`) current user's budget |
 
 ## Postman Test Results (`npx newman run`)
-Executed against live Express + MongoDB Atlas: **24/24 requests passed, 47/47 assertions passed (0 failed)** in 29.9s.
+Executed against live Express + MongoDB Atlas: **30/30 requests passed, 55/55 assertions passed (0 failed)** in 29.4s.
 
 | Test Case | Expected Result | Actual Result (from Newman run) |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Executed against live Express + MongoDB Atlas: **24/24 requests passed, 47/47 as
 | Negative: Stop Terminated (`POST /api/instances/:id/stop`) | 400 Bad Request | Passed — `400 Bad Request`, clear error message |
 | Negative: Register User 2 | 201 Created (sets `{{tokenUser2}}`) | Passed — `201 Created` |
 | Negative: Another User's Instance (`GET /api/instances/:id`) | 404 Not Found | Passed — `404 Not Found`, `success: false` |
-| Negative: Quota Check (`POST /api/instances`) | 409 when 5 active (201 if < 5) | Passed — `201 Created` (1 active in fresh DB; `409` verified in Bug Bash) |
+| Negative: Quota Check (6th launch `POST /api/instances`) | 409 Conflict, `Quota exceeded` | Passed — `409 Conflict`, `Quota exceeded` |
 | Negative: Billing No Token (`GET /api/billing/summary`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
 | 12. Budget - Get Current (`GET /api/budget`) | 200 OK, `budget` property | Passed — `200 OK`, `budget: null` |
 | 13. Budget - Set Low Budget (`PUT /api/budget`) | 200 OK, `budget: 1` | Passed — `200 OK`, `budget: 1` |
