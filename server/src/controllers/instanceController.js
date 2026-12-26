@@ -55,14 +55,6 @@ async function launchInstance(req, res, next) {
 
     const pricePerHour = INSTANCE_PRICES[size];
 
-    const budgetError = await checkBudgetLimit(req.user, pricePerHour);
-    if (budgetError) {
-      return res.status(409).json({
-        success: false,
-        message: budgetError,
-      });
-    }
-
     const instance = await Instance.create({
       owner: req.user._id,
       name,

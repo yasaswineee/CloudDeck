@@ -147,7 +147,7 @@ export default function BillingPage() {
                   <span>Budget Guard</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Warns at 80% usage and blocks Launch/Start if a 24h projection exceeds your limit.
+                  Warns at 80% usage and blocks Start if a 24h projection exceeds your limit.
                 </p>
               </div>
 

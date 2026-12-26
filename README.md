@@ -13,7 +13,7 @@ CloudDeck is a **simulation** (no real VMs are provisioned) that models real clo
 - **Instances Dashboard:** Summary bar (Active Servers `x/5`, Running Now, Total Cost), color-coded status badges, state-machine-aware action buttons, inline Terminate confirmation, and loading/empty/error states.
 - **Launch Server:** Form with name validation and server-side pricing (`small` ₹2/hr, `medium` ₹4/hr, `large` ₹8/hr) with clear `409` quota-exceeded feedback.
 - **Billing Summary:** Total cost across all usage so far (including currently running servers metered up to `now`) and a per-instance breakdown table.
-- **Budget Guard:** Optional user spending limit (`GET/PUT /api/budget`), 80% warning banner on the Dashboard & Billing pages, and `409` blocking when a 24h projection on Launch/Start would exceed the budget.
+- **Budget Guard:** Optional user spending limit (`GET/PUT /api/budget`), 80% warning banner on the Dashboard & Billing pages, and `409` blocking when a 24h projection on Start would exceed the budget.
 
 ## Tech Stack
 
@@ -121,7 +121,7 @@ Open `http://localhost:5173` in your browser.
 | `PUT /api/budget` | Bearer | Set or clear (`null`) current user's budget |
 
 ## Postman Test Results (`npx newman run`)
-Executed against live Express + MongoDB Atlas: **23/23 requests passed, 45/45 assertions passed (0 failed)** in 37.3s.
+Executed against live Express + MongoDB Atlas: **24/24 requests passed, 47/47 assertions passed (0 failed)** in 29.9s.
 
 | Test Case | Expected Result | Actual Result (from Newman run) |
 | --- | --- | --- |
@@ -145,7 +145,8 @@ Executed against live Express + MongoDB Atlas: **23/23 requests passed, 45/45 as
 | Negative: Billing No Token (`GET /api/billing/summary`) | 401 Unauthorized | Passed — `401 Unauthorized`, `success: false` |
 | 12. Budget - Get Current (`GET /api/budget`) | 200 OK, `budget` property | Passed — `200 OK`, `budget: null` |
 | 13. Budget - Set Low Budget (`PUT /api/budget`) | 200 OK, `budget: 1` | Passed — `200 OK`, `budget: 1` |
-| Negative: Budget Exceeded on Launch (`POST /api/instances`) | 409 Conflict, `Budget exceeded` | Passed — `409 Conflict`, `Budget exceeded` |
+| Negative: Budget Exceeded - Launch (`POST /api/instances`) | 201 Created (`pending`, costs ₹0) | Passed — `201 Created`, `pending` |
+| Negative: Budget Exceeded on Start (`POST /api/instances/:id/start`) | 409 Conflict, `Budget exceeded` | Passed — `409 Conflict`, `Budget exceeded` |
 | Negative: Budget Invalid String (`PUT /api/budget`) | 400 Bad Request | Passed — `400 Bad Request`, `success: false` |
 | 14. Budget - Clear Budget (`PUT /api/budget`) | 200 OK, `budget: null` | Passed — `200 OK`, `budget: null` |
 

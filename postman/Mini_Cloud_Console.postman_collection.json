@@ -488,15 +488,20 @@
       }
     },
     {
-      "name": "Negative - Budget Exceeded on Launch (409)",
+      "name": "Negative - Budget Exceeded - Launch (201)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status is 409', () => pm.response.to.have.status(409));",
-              "pm.test('Budget exceeded message', () => pm.expect(pm.response.json().message).to.include('Budget exceeded'));"
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Server created pending (costs ₹0 until started)', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.instance.status).to.eql('pending');",
+              "});",
+              "pm.collectionVariables.set('budgetTestInstanceId', json.instance._id);"
             ]
           }
         }
@@ -509,6 +514,30 @@
         ],
         "body": { "mode": "raw", "raw": "{\n  \"name\": \"over-budget-srv\",\n  \"size\": \"small\"\n}" },
         "url": "{{baseUrl}}/api/instances"
+      }
+    },
+    {
+      "name": "Negative - Budget Exceeded on Start (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+              "const json = pm.response.json();",
+              "pm.test('Budget exceeded message', () => pm.expect(json.message).to.include('Budget exceeded'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/instances/{{budgetTestInstanceId}}/start"
       }
     },
     {
